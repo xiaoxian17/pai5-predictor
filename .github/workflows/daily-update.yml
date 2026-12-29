@@ -54,6 +54,25 @@ jobs:
             python3 scripts/update.py --backtest 60
           fi
 
+      - name: Save fetch diagnostics on failure
+        if: failure()
+        run: |
+          if [ -f data/fetch_debug.txt ]; then
+            {
+              echo "### Fetch Diagnostics"
+              echo '```'
+              cat data/fetch_debug.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/fetch_debug.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(debug): save fetch diagnostics"
+              git push
+            fi
+          fi
+
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
