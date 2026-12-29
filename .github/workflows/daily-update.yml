@@ -46,7 +46,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch history & run 9 models
+      - name: Install ML dependencies (CPU)
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install --no-cache-dir numpy xgboost
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Fetch history & run 13 models
         run: |
           if [ "${{ github.event.inputs.full }}" = "true" ]; then
             python3 scripts/update.py --full --backtest 100
