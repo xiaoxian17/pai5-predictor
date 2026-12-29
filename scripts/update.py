@@ -115,15 +115,15 @@ def fetch_from_sporttery(max_pages: int = 10, page_size: int = 100) -> List[Dict
     return records
 
 
-def fetch_from_500(limit: int = 1000, diag: Optional[List[str]] = None) -> List[Dict]:
+def fetch_from_500(limit: int = 20000, diag: Optional[List[str]] = None) -> List[Dict]:
     urls = [
         f"https://datachart.500.com/plw/history/inc/history.php?limit={limit}",
-        "https://datachart.500.com/plw/history/inc/history.php?start=24001&end=99999",
+        "https://datachart.500.com/plw/history/inc/history.php?start=04001&end=99999",
     ]
     last_html = ""
     for url in urls:
         try:
-            raw = _http_get(url, referer="https://datachart.500.com/")
+            raw = _http_get(url, referer="https://datachart.500.com/", timeout=45)
         except Exception as exc:
             if diag is not None:
                 diag.append(f"500 url={url} error={type(exc).__name__}: {exc}")
@@ -207,8 +207,9 @@ def save_history(records: List[Dict]) -> None:
 def update_history(full: bool = False) -> List[Dict]:
     existing = load_history()
     by_issue = {r["issue"]: r for r in existing}
-    max_pages = 10 if (full or not existing) else 2
-    limit = 1000 if (full or not existing) else 100
+    need_full = full or len(existing) < 5000
+    max_pages = 100 if need_full else 2
+    limit = 20000 if need_full else 100
     diag: List[str] = [
         f"time_utc={datetime.now(timezone.utc).isoformat()}",
         f"existing={len(existing)} full={full}",
