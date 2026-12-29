@@ -74,35 +74,34 @@ class XGBoostPai5:
         for pos in range(5):
             X = np.stack([_extract_feature(arr, i, pos) for i in idxs], axis=0)
             y = arr[start:n, pos]
-            clf = xgb.XGBClassifier(
-                n_estimators=40,
-                max_depth=3,
-                learning_rate=0.1,
-                subsample=0.8,
-                colsample_bytree=0.8,
-                objective="multi:softprob",
-                num_class=10,
-                eval_metric="mlogloss",
-                n_jobs=-1,
-                random_state=42 + pos,
-                verbosity=0,
-            )
-            clf.fit(X, y)
-            self.models[pos] = clf
+            dtrain = xgb.DMatrix(X, label=y)
+            params = {
+                "objective": "multi:softprob",
+                "num_class": 10,
+                "max_depth": 3,
+                "eta": 0.1,
+                "subsample": 0.8,
+                "colsample_bytree": 0.8,
+                "eval_metric": "mlogloss",
+                "seed": 42 + pos,
+                "verbosity": 0,
+                "nthread": 4,
+            }
+            booster = xgb.train(params, dtrain, num_boost_round=40)
+            self.models[pos] = booster
         return self
 
     def predict(self, past_history: List[Dict]) -> List[int]:
         if xgb is None or any(m is None for m in self.models) or len(past_history) < 30:
             return [0, 0, 0, 0, 0]
         arr = np.asarray([r["digits"] for r in past_history[-70:]], dtype=np.int64)
-        # 在末尾补一个占位行，以便复用 _extract_feature(arr, idx=len-1, pos)
         pad = np.zeros((1, 5), dtype=np.int64)
         arr_pad = np.vstack([arr, pad])
         idx = len(arr_pad) - 1
         out: List[int] = []
         for pos in range(5):
             x = _extract_feature(arr_pad, idx, pos).reshape(1, -1)
-            probs = self.models[pos].predict_proba(x)[0]
+            probs = self.models[pos].predict(xgb.DMatrix(x))[0]
             out.append(int(np.argmax(probs)))
         return out
 
