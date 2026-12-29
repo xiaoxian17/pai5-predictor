@@ -1,0 +1,7 @@
+time_utc=2026-12-29T13:57:17.014775+00:00
+existing=0 full=False
+sporttery error=HTTPError: HTTP Error 567: Unknown Status
+500 url=https://datachart.500.com/pl5/history/inc/history.php?limit=1000 error=HTTPError: HTTP Error 404: Not Found
+500 url=https://datachart.500.com/pl5/history/inc/history.php?start=24001&end=99999 error=HTTPError: HTTP Error 404: Not Found
+500 returned no HTML
+500 count=0
