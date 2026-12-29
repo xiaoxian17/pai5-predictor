@@ -119,8 +119,6 @@ def fetch_from_500(limit: int = 1000, diag: Optional[List[str]] = None) -> List[
     urls = [
         f"https://datachart.500.com/plw/history/inc/history.php?limit={limit}",
         "https://datachart.500.com/plw/history/inc/history.php?start=24001&end=99999",
-        "https://datachart.500.com/plw/history/newinc/history.php?start=24001&end=99999",
-        f"https://datachart.500.com/plw/history/newinc/history.php?limit={limit}",
     ]
     last_html = ""
     for url in urls:
@@ -139,13 +137,15 @@ def fetch_from_500(limit: int = 1000, diag: Optional[List[str]] = None) -> List[
             r'<tr[^>]*class="[^"]*t_tr1[^"]*"[^>]*>(.*?)</tr>',
             re.DOTALL | re.IGNORECASE,
         )
+        comment_re = re.compile(r"<!--.*?-->", re.DOTALL)
         td_re = re.compile(r"<td[^>]*>(.*?)</td>", re.DOTALL | re.IGNORECASE)
         tag_re = re.compile(r"<[^>]+>")
         records: List[Dict] = []
         for rm in row_re.finditer(html):
+            row_html = comment_re.sub("", rm.group(1))
             cells = [
                 tag_re.sub("", c).replace("&nbsp;", " ").strip()
-                for c in td_re.findall(rm.group(1))
+                for c in td_re.findall(row_html)
             ]
             if len(cells) < 3:
                 continue
@@ -216,22 +216,23 @@ def update_history(full: bool = False) -> List[Dict]:
 
     fetched: List[Dict] = []
     try:
-        print(f"从中国体彩官方 API 抓取排列5（max_pages={max_pages}）...")
-        fetched = fetch_from_sporttery(max_pages=max_pages)
-        print(f"官方 API 返回 {len(fetched)} 条")
-        diag.append(f"sporttery count={len(fetched)}")
+        print(f"从 500 彩票网抓取排列5（limit={limit}）...")
+        fetched = fetch_from_500(limit=limit, diag=diag)
+        print(f"500 彩票网返回 {len(fetched)} 条")
+        diag.append(f"500 count={len(fetched)}")
     except Exception as exc:
-        print(f"官方 API 失败：{exc}，降级到 500 彩票网...")
-        diag.append(f"sporttery error={type(exc).__name__}: {exc}")
+        print(f"500 彩票网失败：{exc}，降级到体彩官方 API...")
+        diag.append(f"500 outer_error={type(exc).__name__}: {exc}")
 
     if not fetched:
         try:
-            fetched = fetch_from_500(limit=limit, diag=diag)
-            print(f"500 彩票网返回 {len(fetched)} 条")
-            diag.append(f"500 count={len(fetched)}")
+            print(f"从中国体彩官方 API 抓取排列5（max_pages={max_pages}）...")
+            fetched = fetch_from_sporttery(max_pages=max_pages)
+            print(f"官方 API 返回 {len(fetched)} 条")
+            diag.append(f"sporttery count={len(fetched)}")
         except Exception as exc2:
-            print(f"500 彩票网也失败：{exc2}")
-            diag.append(f"500 outer_error={type(exc2).__name__}: {exc2}")
+            print(f"官方 API 也失败：{exc2}")
+            diag.append(f"sporttery error={type(exc2).__name__}: {exc2}")
 
     added = 0
     for r in fetched:
