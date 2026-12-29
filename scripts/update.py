@@ -117,8 +117,10 @@ def fetch_from_sporttery(max_pages: int = 10, page_size: int = 100) -> List[Dict
 
 def fetch_from_500(limit: int = 1000, diag: Optional[List[str]] = None) -> List[Dict]:
     urls = [
-        FIVEHUNDRED_P5_URL.format(limit=limit),
-        "https://datachart.500.com/pl5/history/inc/history.php?start=24001&end=99999",
+        f"https://datachart.500.com/plw/history/inc/history.php?limit={limit}",
+        "https://datachart.500.com/plw/history/inc/history.php?start=24001&end=99999",
+        "https://datachart.500.com/plw/history/newinc/history.php?start=24001&end=99999",
+        f"https://datachart.500.com/plw/history/newinc/history.php?limit={limit}",
     ]
     last_html = ""
     for url in urls:
