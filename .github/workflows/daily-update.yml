@@ -49,9 +49,9 @@ jobs:
       - name: Fetch history & run 9 models
         run: |
           if [ "${{ github.event.inputs.full }}" = "true" ]; then
-            python3 scripts/update.py --full --backtest 60
+            python3 scripts/update.py --full --backtest 100
           else
-            python3 scripts/update.py --backtest 60
+            python3 scripts/update.py --backtest 100
           fi
 
       - name: Save fetch diagnostics on failure
