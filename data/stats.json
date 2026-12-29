@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 22:21:26 CST",
+  "updated_at": "2026-12-29 22:28:41 CST",
   "latest_draw_issue": "26349",
   "latest_draw_date": "2026-12-29",
   "latest_draw_digits": [
@@ -149,21 +149,21 @@
   "vote_tiers": [
     {
       "tier": "≥3票",
-      "hits": 74,
-      "total": 771,
-      "rate_pct": 9.6
+      "hits": 67,
+      "total": 699,
+      "rate_pct": 9.59
     },
     {
       "tier": "2票",
-      "hits": 99,
-      "total": 864,
-      "rate_pct": 11.46
+      "hits": 91,
+      "total": 805,
+      "rate_pct": 11.3
     },
     {
       "tier": "1票",
-      "hits": 171,
-      "total": 1734,
-      "rate_pct": 9.86
+      "hits": 186,
+      "total": 1865,
+      "rate_pct": 9.97
     },
     {
       "tier": "0票",
