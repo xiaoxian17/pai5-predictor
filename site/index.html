@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>排列5预测实验室 · 9 大模型按位对照</title>
+  <title>排列5预测实验室 · 13 大模型按位对照</title>
   <style>
     :root {
       --bg: #0b0d13;
@@ -219,7 +219,7 @@
 
         const latest = preds[0];
         document.getElementById("latestSection").innerHTML = `
-          <div class="section-title">第 ${latest.issue} 期 · 9 大模型预测 <span class="badge">待开奖</span></div>
+          <div class="section-title">第 ${latest.issue} 期 · 13 大模型预测 <span class="badge">待开奖</span></div>
           <div class="models-grid">
             ${latest.models.map(m => `
               <div class="model-card">
@@ -260,7 +260,7 @@
         `;
 
         document.getElementById("modelStatsSection").innerHTML = `
-          <div class="section-title">9 大模型回测排行（近 ${stats.settled_backtest_count} 期）</div>
+          <div class="section-title">13 大模型回测排行（近 ${stats.settled_backtest_count} 期）</div>
           <div class="heatmap-card">
             <table>
               <thead>
