@@ -115,37 +115,74 @@ def fetch_from_sporttery(max_pages: int = 10, page_size: int = 100) -> List[Dict
     return records
 
 
-def fetch_from_500(limit: int = 1000) -> List[Dict]:
-    url = FIVEHUNDRED_P5_URL.format(limit=limit)
-    raw = _http_get(url, referer="https://datachart.500.com/")
-    try:
-        html = raw.decode("gb18030", errors="replace")
-    except Exception:
-        html = raw.decode("utf-8", errors="replace")
-
-    row_re = re.compile(
-        r'<tr[^>]*class="t_tr1"[^>]*>\s*'
-        r'<td[^>]*>(\d{5})</td>\s*'
-        r'<td[^>]*>(\d)\s+(\d)\s+(\d)\s+(\d)\s+(\d)</td>\s*'
-        r'<td[^>]*>([\d,]*)</td>\s*'
-        r'<td[^>]*>([\d,]*)</td>\s*'
-        r'.*?'
-        r'<td[^>]*>(\d{4}-\d{2}-\d{2})</td>',
-        re.DOTALL,
-    )
-    records: List[Dict] = []
-    for m in row_re.finditer(html):
+def fetch_from_500(limit: int = 1000, diag: Optional[List[str]] = None) -> List[Dict]:
+    urls = [
+        FIVEHUNDRED_P5_URL.format(limit=limit),
+        "https://datachart.500.com/pl5/history/inc/history.php?start=24001&end=99999",
+    ]
+    last_html = ""
+    for url in urls:
         try:
+            raw = _http_get(url, referer="https://datachart.500.com/")
+        except Exception as exc:
+            if diag is not None:
+                diag.append(f"500 url={url} error={type(exc).__name__}: {exc}")
+            continue
+        html = raw.decode("gb18030", errors="replace")
+        last_html = html
+        if diag is not None:
+            diag.append(f"500 url={url} bytes={len(raw)} len={len(html)}")
+
+        row_re = re.compile(
+            r'<tr[^>]*class="[^"]*t_tr1[^"]*"[^>]*>(.*?)</tr>',
+            re.DOTALL | re.IGNORECASE,
+        )
+        td_re = re.compile(r"<td[^>]*>(.*?)</td>", re.DOTALL | re.IGNORECASE)
+        tag_re = re.compile(r"<[^>]+>")
+        records: List[Dict] = []
+        for rm in row_re.finditer(html):
+            cells = [
+                tag_re.sub("", c).replace("&nbsp;", " ").strip()
+                for c in td_re.findall(rm.group(1))
+            ]
+            if len(cells) < 3:
+                continue
+            issue = cells[0].strip()
+            if not re.fullmatch(r"\d{5}", issue):
+                continue
+            # 情形1：第2列是 "7 5 5 1 5"；情形2：第2~6列各一个数字
+            digits_str = re.findall(r"\d", cells[1])
+            date = ""
+            sales = 0
+            if len(digits_str) == 5:
+                digits = [int(x) for x in digits_str]
+                rest = cells[2:]
+            elif len(cells) >= 7 and all(re.fullmatch(r"\d", c) for c in cells[1:6]):
+                digits = [int(c) for c in cells[1:6]]
+                rest = cells[6:]
+            else:
+                continue
+            for c in rest:
+                if not date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", c):
+                    date = c
+                elif not sales and re.fullmatch(r"[\d,]+", c) and int(c.replace(",", "") or 0) > 10000:
+                    sales = int(c.replace(",", ""))
             records.append({
-                "issue": m.group(1),
-                "date": m.group(9),
-                "digits": [int(m.group(i)) for i in range(2, 7)],
-                "sales": int((m.group(7) or "0").replace(",", "") or 0),
+                "issue": issue,
+                "date": date,
+                "digits": digits,
+                "sales": sales,
                 "pool": 0,
             })
-        except ValueError:
-            continue
-    return records
+        if records:
+            return records
+        if diag is not None:
+            m = re.search(r'<tr[^>]*class="[^"]*t_tr1[^"]*"[^>]*>.*?</tr>', html, re.DOTALL | re.IGNORECASE)
+            sample = (m.group(0)[:500] if m else html[:500]).replace("\n", " ")
+            diag.append(f"500 parsed 0 rows; sample={sample}")
+    if diag is not None and not last_html:
+        diag.append("500 returned no HTML")
+    return []
 
 
 def load_history() -> List[Dict]:
@@ -170,19 +207,29 @@ def update_history(full: bool = False) -> List[Dict]:
     by_issue = {r["issue"]: r for r in existing}
     max_pages = 10 if (full or not existing) else 2
     limit = 1000 if (full or not existing) else 100
+    diag: List[str] = [
+        f"time_utc={datetime.now(timezone.utc).isoformat()}",
+        f"existing={len(existing)} full={full}",
+    ]
 
     fetched: List[Dict] = []
     try:
         print(f"从中国体彩官方 API 抓取排列5（max_pages={max_pages}）...")
         fetched = fetch_from_sporttery(max_pages=max_pages)
         print(f"官方 API 返回 {len(fetched)} 条")
+        diag.append(f"sporttery count={len(fetched)}")
     except Exception as exc:
         print(f"官方 API 失败：{exc}，降级到 500 彩票网...")
+        diag.append(f"sporttery error={type(exc).__name__}: {exc}")
+
+    if not fetched:
         try:
-            fetched = fetch_from_500(limit=limit)
+            fetched = fetch_from_500(limit=limit, diag=diag)
             print(f"500 彩票网返回 {len(fetched)} 条")
+            diag.append(f"500 count={len(fetched)}")
         except Exception as exc2:
             print(f"500 彩票网也失败：{exc2}")
+            diag.append(f"500 outer_error={type(exc2).__name__}: {exc2}")
 
     added = 0
     for r in fetched:
@@ -190,9 +237,16 @@ def update_history(full: bool = False) -> List[Dict]:
             added += 1
         by_issue[r["issue"]] = r
     out = sorted(by_issue.values(), key=lambda r: r["issue"])
+    debug_path = DATA_DIR / "fetch_debug.txt"
     if out:
         save_history(out)
+        if debug_path.exists():
+            debug_path.unlink()
         print(f"历史库共 {len(out)} 期（本次新增 {added} 期，最新 {out[-1]['issue']}）")
+    else:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        debug_path.write_text("\n".join(diag) + "\n", encoding="utf-8")
+        print("诊断信息已写入 data/fetch_debug.txt")
     return out
 
 
