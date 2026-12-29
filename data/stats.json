@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 22:05:08 CST",
+  "updated_at": "2026-12-29 22:14:04 CST",
   "latest_draw_issue": "26349",
   "latest_draw_date": "2026-12-29",
   "latest_draw_digits": [
@@ -12,26 +12,26 @@
   "next_issue": "26350",
   "next_date": "2026-12-30",
   "history_count": 7822,
-  "settled_backtest_count": 60,
+  "settled_backtest_count": 100,
   "random_baseline_pct": 10.0,
   "model_stats": [
     {
-      "model": "gap",
-      "label": "遗漏回归",
-      "color": "#84cc16",
-      "issues": 60,
-      "avg_pos_hit": 0.683,
-      "hit_rate_pct": 13.67,
-      "avg_pos_hit_30": 0.867,
+      "model": "genetic",
+      "label": "遗传算法",
+      "color": "#10b981",
+      "issues": 100,
+      "avg_pos_hit": 0.65,
+      "hit_rate_pct": 13.0,
+      "avg_pos_hit_30": 0.433,
       "exact_5": 0
     },
     {
       "model": "frequency",
       "label": "频率统计",
       "color": "#3b82f6",
-      "issues": 60,
-      "avg_pos_hit": 0.65,
-      "hit_rate_pct": 13.0,
+      "issues": 100,
+      "avg_pos_hit": 0.62,
+      "hit_rate_pct": 12.4,
       "avg_pos_hit_30": 0.7,
       "exact_5": 0
     },
@@ -39,39 +39,39 @@
       "model": "bayesian",
       "label": "贝叶斯",
       "color": "#06b6d4",
-      "issues": 60,
-      "avg_pos_hit": 0.6,
-      "hit_rate_pct": 12.0,
+      "issues": 100,
+      "avg_pos_hit": 0.57,
+      "hit_rate_pct": 11.4,
       "avg_pos_hit_30": 0.667,
       "exact_5": 0
     },
     {
-      "model": "genetic",
-      "label": "遗传算法",
-      "color": "#10b981",
-      "issues": 60,
-      "avg_pos_hit": 0.6,
-      "hit_rate_pct": 12.0,
-      "avg_pos_hit_30": 0.433,
-      "exact_5": 0
-    },
-    {
-      "model": "markov",
-      "label": "马尔可夫链",
-      "color": "#a855f7",
-      "issues": 60,
-      "avg_pos_hit": 0.517,
-      "hit_rate_pct": 10.33,
-      "avg_pos_hit_30": 0.7,
+      "model": "gap",
+      "label": "遗漏回归",
+      "color": "#84cc16",
+      "issues": 100,
+      "avg_pos_hit": 0.56,
+      "hit_rate_pct": 11.2,
+      "avg_pos_hit_30": 0.867,
       "exact_5": 0
     },
     {
       "model": "ensemble",
       "label": "集成投票",
       "color": "#eab308",
-      "issues": 60,
-      "avg_pos_hit": 0.517,
-      "hit_rate_pct": 10.33,
+      "issues": 100,
+      "avg_pos_hit": 0.54,
+      "hit_rate_pct": 10.8,
+      "avg_pos_hit_30": 0.467,
+      "exact_5": 0
+    },
+    {
+      "model": "logreg",
+      "label": "逻辑加权",
+      "color": "#f97316",
+      "issues": 100,
+      "avg_pos_hit": 0.5,
+      "hit_rate_pct": 10.0,
       "avg_pos_hit_30": 0.467,
       "exact_5": 0
     },
@@ -79,29 +79,29 @@
       "model": "markov2",
       "label": "二阶转移",
       "color": "#ec4899",
-      "issues": 60,
-      "avg_pos_hit": 0.467,
-      "hit_rate_pct": 9.33,
+      "issues": 100,
+      "avg_pos_hit": 0.48,
+      "hit_rate_pct": 9.6,
       "avg_pos_hit_30": 0.533,
       "exact_5": 0
     },
     {
-      "model": "logreg",
-      "label": "逻辑加权",
-      "color": "#f97316",
-      "issues": 60,
-      "avg_pos_hit": 0.433,
-      "hit_rate_pct": 8.67,
-      "avg_pos_hit_30": 0.467,
+      "model": "markov",
+      "label": "马尔可夫链",
+      "color": "#a855f7",
+      "issues": 100,
+      "avg_pos_hit": 0.44,
+      "hit_rate_pct": 8.8,
+      "avg_pos_hit_30": 0.7,
       "exact_5": 0
     },
     {
       "model": "random",
       "label": "随机基线",
       "color": "#64748b",
-      "issues": 60,
-      "avg_pos_hit": 0.367,
-      "hit_rate_pct": 7.33,
+      "issues": 100,
+      "avg_pos_hit": 0.36,
+      "hit_rate_pct": 7.2,
       "avg_pos_hit_30": 0.3,
       "exact_5": 0
     }
@@ -109,27 +109,27 @@
   "vote_tiers": [
     {
       "tier": "≥3票",
-      "hits": 30,
-      "total": 301,
-      "rate_pct": 9.97
+      "hits": 53,
+      "total": 507,
+      "rate_pct": 10.45
     },
     {
       "tier": "2票",
-      "hits": 31,
-      "total": 262,
-      "rate_pct": 11.83
+      "hits": 48,
+      "total": 428,
+      "rate_pct": 11.21
     },
     {
       "tier": "1票",
-      "hits": 127,
-      "total": 1139,
-      "rate_pct": 11.15
+      "hits": 198,
+      "total": 1893,
+      "rate_pct": 10.46
     },
     {
       "tier": "0票",
-      "hits": 112,
-      "total": 1298,
-      "rate_pct": 8.63
+      "hits": 201,
+      "total": 2172,
+      "rate_pct": 9.25
     }
   ]
 }
