@@ -66,7 +66,11 @@ MODEL_META = [
     ("markov2", "二阶转移", "#ec4899"),
     ("logreg", "逻辑加权", "#f97316"),
     ("genetic", "遗传算法", "#10b981"),
+    ("xgboost", "XGBoost", "#14b8a6"),
+    ("lstm", "LSTM", "#6366f1"),
+    ("transformer", "Transformer", "#f43f5e"),
     ("ensemble", "集成投票", "#eab308"),
+    ("hedge", "动态加权", "#fbbf24"),
 ]
 
 
@@ -468,7 +472,12 @@ def predict_ensemble(base_preds: Dict[str, List[int]], target_issue: str) -> Lis
     return out
 
 
-def predict_all(history: List[Dict], target_issue: str) -> Dict[str, List[int]]:
+def predict_all(
+    history: List[Dict],
+    target_issue: str,
+    ml_bundle: Optional[Dict[str, object]] = None,
+    hedge_weights: Optional[Dict[str, float]] = None,
+) -> Dict[str, List[int]]:
     base_funcs = {
         "random": predict_random,
         "frequency": predict_frequency,
@@ -480,8 +489,34 @@ def predict_all(history: List[Dict], target_issue: str) -> Dict[str, List[int]]:
         "genetic": predict_genetic,
     }
     preds = {name: fn(history, target_issue) for name, fn in base_funcs.items()}
+    if ml_bundle:
+        for name, model_obj in ml_bundle.items():
+            preds[name] = model_obj.predict(history)
     preds["ensemble"] = predict_ensemble(preds, target_issue)
+    if hedge_weights is not None:
+        preds["hedge"] = predict_hedge(preds, hedge_weights, target_issue)
     return preds
+
+
+def predict_hedge(
+    base_preds: Dict[str, List[int]],
+    weights: Dict[str, float],
+    target_issue: str,
+) -> List[int]:
+    """动态加权集成（Hedge / 指数加权）：按各模型近期在线权重投票。"""
+    rng = random.Random(_issue_seed("hedge", target_issue))
+    out: List[int] = []
+    for pos in range(5):
+        scores = [0.0] * 10
+        for name, digits in base_preds.items():
+            if name in ("ensemble", "hedge"):
+                continue
+            w = weights.get(name, 1.0)
+            scores[digits[pos]] += w
+        best = max(scores)
+        cands = [d for d in range(10) if abs(scores[d] - best) < 1e-9]
+        out.append(rng.choice(cands))
+    return out
 
 
 def position_votes(preds: Dict[str, List[int]]) -> List[Dict]:
@@ -506,21 +541,42 @@ def position_votes(preds: Dict[str, List[int]]) -> List[Dict]:
 # ---------------------------------------------------------------------------
 # 回测、导出与每日主流程
 # ---------------------------------------------------------------------------
-def build_predictions(history: List[Dict], backtest_n: int = 60) -> Tuple[List[Dict], Dict]:
+def build_predictions(history: List[Dict], backtest_n: int = 100) -> Tuple[List[Dict], Dict]:
     if len(history) < 20:
         raise RuntimeError(f"历史数据不足（仅 {len(history)} 期），无法生成预测")
 
+    try:
+        from ml_models import fit_ml_bundle
+    except ImportError:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            from ml_models import fit_ml_bundle
+        except ImportError:
+            fit_ml_bundle = None
+
     start_idx = max(10, len(history) - backtest_n)
+    backtest_ml = fit_ml_bundle(history[:start_idx]) if fit_ml_bundle else {}
+    active_meta = [
+        m for m in MODEL_META
+        if m[0] not in ("xgboost", "lstm", "transformer") or m[0] in backtest_ml
+    ]
+
+    # 在线动态权重初始化（仅针对基础模型）
+    base_keys = [k for k, _, _ in active_meta if k not in ("ensemble", "hedge")]
+    hedge_weights: Dict[str, float] = {k: 1.0 for k in base_keys}
+    eta = 0.25
+
     records: List[Dict] = []
 
     # 历史回测（严格因果：只使用 target 之前的历史）
     for i in range(start_idx, len(history)):
         target = history[i]
         past = history[:i]
-        preds = predict_all(past, target["issue"])
+        preds = predict_all(past, target["issue"], ml_bundle=backtest_ml, hedge_weights=hedge_weights)
         real = target["digits"]
         model_list = []
-        for key, label, color in MODEL_META:
+        for key, label, color in active_meta:
             d = preds[key]
             pos_hits = [1 if d[p] == real[p] else 0 for p in range(5)]
             hit_count = sum(pos_hits)
@@ -540,12 +596,21 @@ def build_predictions(history: List[Dict], backtest_n: int = 60) -> Tuple[List[D
             "votes": position_votes(preds),
             "models": model_list,
         })
+        # 开奖结算后更新动态加权权重（严格因果，供下一期使用）
+        for m in model_list:
+            k = m["model"]
+            if k in hedge_weights:
+                hedge_weights[k] *= math.exp(eta * (m["hit_count"] - 0.5))
+        total_w = sum(hedge_weights.values()) or 1.0
+        for k in hedge_weights:
+            hedge_weights[k] = max(0.05, hedge_weights[k] / total_w * len(hedge_weights))
 
-    # 最新待开奖期预测
+    # 最新待开奖期预测（ML 模型使用全部历史重新训练）
+    live_ml = fit_ml_bundle(history) if fit_ml_bundle else {}
     latest = history[-1]
     next_issue = _next_issue(latest["issue"])
     next_date = _next_date(latest["date"])
-    next_preds = predict_all(history, next_issue)
+    next_preds = predict_all(history, next_issue, ml_bundle=live_ml, hedge_weights=hedge_weights)
     next_models = [
         {
             "model": key,
@@ -556,7 +621,7 @@ def build_predictions(history: List[Dict], backtest_n: int = 60) -> Tuple[List[D
             "hit_count": None,
             "prize": None,
         }
-        for key, label, color in MODEL_META
+        for key, label, color in active_meta
     ]
     records.append({
         "issue": next_issue,
@@ -572,7 +637,7 @@ def build_predictions(history: List[Dict], backtest_n: int = 60) -> Tuple[List[D
     # 汇总统计
     settled = [r for r in records if r["real"] is not None]
     model_stats = []
-    for key, label, color in MODEL_META:
+    for key, label, color in active_meta:
         hits_all = []
         hits_30 = []
         exact_5 = 0
