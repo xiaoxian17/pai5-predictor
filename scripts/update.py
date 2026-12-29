@@ -565,7 +565,7 @@ def build_predictions(history: List[Dict], backtest_n: int = 100) -> Tuple[List[
     # 在线动态权重初始化（仅针对基础模型）
     base_keys = [k for k, _, _ in active_meta if k not in ("ensemble", "hedge")]
     hedge_weights: Dict[str, float] = {k: 1.0 for k in base_keys}
-    eta = 0.25
+    eta = 0.08
 
     records: List[Dict] = []
 
@@ -596,14 +596,16 @@ def build_predictions(history: List[Dict], backtest_n: int = 100) -> Tuple[List[
             "votes": position_votes(preds),
             "models": model_list,
         })
-        # 开奖结算后更新动态加权权重（严格因果，供下一期使用）
+        # 开奖结算后更新动态加权权重（严格因果，限幅防一家独大 + 缓慢回归防旧权重固化）
         for m in model_list:
             k = m["model"]
             if k in hedge_weights:
-                hedge_weights[k] *= math.exp(eta * (m["hit_count"] - 0.5))
+                w = hedge_weights[k] * math.exp(eta * (m["hit_count"] - 0.5))
+                hedge_weights[k] = 0.95 * w + 0.05
         total_w = sum(hedge_weights.values()) or 1.0
+        n_w = len(hedge_weights)
         for k in hedge_weights:
-            hedge_weights[k] = max(0.05, hedge_weights[k] / total_w * len(hedge_weights))
+            hedge_weights[k] = min(2.2, max(0.3, hedge_weights[k] / total_w * n_w))
 
     # 最新待开奖期预测（ML 模型使用全部历史重新训练）
     live_ml = fit_ml_bundle(history) if fit_ml_bundle else {}
