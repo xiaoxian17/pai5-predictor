@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 21:59:45 CST",
+  "updated_at": "2026-12-29 22:05:08 CST",
   "latest_draw_issue": "26349",
   "latest_draw_date": "2026-12-29",
   "latest_draw_digits": [
@@ -11,7 +11,7 @@
   ],
   "next_issue": "26350",
   "next_date": "2026-12-30",
-  "history_count": 1000,
+  "history_count": 7822,
   "settled_backtest_count": 60,
   "random_baseline_pct": 10.0,
   "model_stats": [
@@ -56,23 +56,23 @@
       "exact_5": 0
     },
     {
-      "model": "ensemble",
-      "label": "集成投票",
-      "color": "#eab308",
-      "issues": 60,
-      "avg_pos_hit": 0.55,
-      "hit_rate_pct": 11.0,
-      "avg_pos_hit_30": 0.567,
-      "exact_5": 0
-    },
-    {
       "model": "markov",
       "label": "马尔可夫链",
       "color": "#a855f7",
       "issues": 60,
-      "avg_pos_hit": 0.533,
-      "hit_rate_pct": 10.67,
-      "avg_pos_hit_30": 0.767,
+      "avg_pos_hit": 0.517,
+      "hit_rate_pct": 10.33,
+      "avg_pos_hit_30": 0.7,
+      "exact_5": 0
+    },
+    {
+      "model": "ensemble",
+      "label": "集成投票",
+      "color": "#eab308",
+      "issues": 60,
+      "avg_pos_hit": 0.517,
+      "hit_rate_pct": 10.33,
+      "avg_pos_hit_30": 0.467,
       "exact_5": 0
     },
     {
@@ -80,9 +80,9 @@
       "label": "二阶转移",
       "color": "#ec4899",
       "issues": 60,
-      "avg_pos_hit": 0.517,
-      "hit_rate_pct": 10.33,
-      "avg_pos_hit_30": 0.6,
+      "avg_pos_hit": 0.467,
+      "hit_rate_pct": 9.33,
+      "avg_pos_hit_30": 0.533,
       "exact_5": 0
     },
     {
@@ -109,27 +109,27 @@
   "vote_tiers": [
     {
       "tier": "≥3票",
-      "hits": 33,
-      "total": 303,
-      "rate_pct": 10.89
+      "hits": 30,
+      "total": 301,
+      "rate_pct": 9.97
     },
     {
       "tier": "2票",
-      "hits": 30,
-      "total": 265,
-      "rate_pct": 11.32
+      "hits": 31,
+      "total": 262,
+      "rate_pct": 11.83
     },
     {
       "tier": "1票",
-      "hits": 122,
-      "total": 1124,
-      "rate_pct": 10.85
+      "hits": 127,
+      "total": 1139,
+      "rate_pct": 11.15
     },
     {
       "tier": "0票",
-      "hits": 115,
-      "total": 1308,
-      "rate_pct": 8.79
+      "hits": 112,
+      "total": 1298,
+      "rate_pct": 8.63
     }
   ]
 }
