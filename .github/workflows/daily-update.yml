@@ -3,7 +3,7 @@ name: Daily Update & Deploy
 on:
   schedule:
     # 每天北京时间 22:00（UTC 14:00，排列5 21:25 开奖后）自动更新
-    - cron: "0 14 * * *"
+    - cron: "23 14 * * *"
   workflow_dispatch:
     inputs:
       full:
