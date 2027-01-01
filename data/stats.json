@@ -1,17 +1,17 @@
 {
-  "updated_at": "2027-01-01 02:47:18 CST",
-  "latest_draw_issue": "26351",
-  "latest_draw_date": "2026-12-31",
+  "updated_at": "2027-01-02 00:27:13 CST",
+  "latest_draw_issue": "27001",
+  "latest_draw_date": "2027-01-01",
   "latest_draw_digits": [
+    0,
     4,
     2,
-    8,
-    8,
-    6
+    9,
+    0
   ],
-  "next_issue": "26352",
-  "next_date": "2027-01-01",
-  "history_count": 7824,
+  "next_issue": "27002",
+  "next_date": "2027-01-02",
+  "history_count": 7825,
   "settled_backtest_count": 100,
   "random_baseline_pct": 10.0,
   "model_stats": [
@@ -22,7 +22,7 @@
       "issues": 100,
       "avg_pos_hit": 0.65,
       "hit_rate_pct": 13.0,
-      "avg_pos_hit_30": 0.4,
+      "avg_pos_hit_30": 0.433,
       "exact_5": 0
     },
     {
@@ -32,7 +32,17 @@
       "issues": 100,
       "avg_pos_hit": 0.61,
       "hit_rate_pct": 12.2,
-      "avg_pos_hit_30": 0.633,
+      "avg_pos_hit_30": 0.5,
+      "exact_5": 0
+    },
+    {
+      "model": "hedge",
+      "label": "动态加权",
+      "color": "#fbbf24",
+      "issues": 100,
+      "avg_pos_hit": 0.59,
+      "hit_rate_pct": 11.8,
+      "avg_pos_hit_30": 0.6,
       "exact_5": 0
     },
     {
@@ -42,7 +52,7 @@
       "issues": 100,
       "avg_pos_hit": 0.58,
       "hit_rate_pct": 11.6,
-      "avg_pos_hit_30": 0.667,
+      "avg_pos_hit_30": 0.633,
       "exact_5": 0
     },
     {
@@ -52,7 +62,7 @@
       "issues": 100,
       "avg_pos_hit": 0.57,
       "hit_rate_pct": 11.4,
-      "avg_pos_hit_30": 0.833,
+      "avg_pos_hit_30": 0.8,
       "exact_5": 0
     },
     {
@@ -60,8 +70,8 @@
       "label": "XGBoost",
       "color": "#14b8a6",
       "issues": 100,
-      "avg_pos_hit": 0.53,
-      "hit_rate_pct": 10.6,
+      "avg_pos_hit": 0.55,
+      "hit_rate_pct": 11.0,
       "avg_pos_hit_30": 0.5,
       "exact_5": 0
     },
@@ -70,49 +80,9 @@
       "label": "集成投票",
       "color": "#eab308",
       "issues": 100,
-      "avg_pos_hit": 0.53,
-      "hit_rate_pct": 10.6,
-      "avg_pos_hit_30": 0.467,
-      "exact_5": 0
-    },
-    {
-      "model": "hedge",
-      "label": "动态加权",
-      "color": "#fbbf24",
-      "issues": 100,
-      "avg_pos_hit": 0.51,
-      "hit_rate_pct": 10.2,
-      "avg_pos_hit_30": 0.433,
-      "exact_5": 0
-    },
-    {
-      "model": "logreg",
-      "label": "逻辑加权",
-      "color": "#f97316",
-      "issues": 100,
-      "avg_pos_hit": 0.49,
-      "hit_rate_pct": 9.8,
-      "avg_pos_hit_30": 0.433,
-      "exact_5": 0
-    },
-    {
-      "model": "markov2",
-      "label": "二阶转移",
-      "color": "#ec4899",
-      "issues": 100,
-      "avg_pos_hit": 0.48,
-      "hit_rate_pct": 9.6,
-      "avg_pos_hit_30": 0.533,
-      "exact_5": 0
-    },
-    {
-      "model": "lstm",
-      "label": "LSTM",
-      "color": "#6366f1",
-      "issues": 100,
-      "avg_pos_hit": 0.47,
-      "hit_rate_pct": 9.4,
-      "avg_pos_hit_30": 0.533,
+      "avg_pos_hit": 0.55,
+      "hit_rate_pct": 11.0,
+      "avg_pos_hit_30": 0.5,
       "exact_5": 0
     },
     {
@@ -120,9 +90,39 @@
       "label": "Transformer",
       "color": "#f43f5e",
       "issues": 100,
-      "avg_pos_hit": 0.47,
-      "hit_rate_pct": 9.4,
-      "avg_pos_hit_30": 0.367,
+      "avg_pos_hit": 0.51,
+      "hit_rate_pct": 10.2,
+      "avg_pos_hit_30": 0.5,
+      "exact_5": 0
+    },
+    {
+      "model": "logreg",
+      "label": "逻辑加权",
+      "color": "#f97316",
+      "issues": 100,
+      "avg_pos_hit": 0.5,
+      "hit_rate_pct": 10.0,
+      "avg_pos_hit_30": 0.467,
+      "exact_5": 0
+    },
+    {
+      "model": "markov2",
+      "label": "二阶转移",
+      "color": "#ec4899",
+      "issues": 100,
+      "avg_pos_hit": 0.49,
+      "hit_rate_pct": 9.8,
+      "avg_pos_hit_30": 0.567,
+      "exact_5": 0
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM",
+      "color": "#6366f1",
+      "issues": 100,
+      "avg_pos_hit": 0.44,
+      "hit_rate_pct": 8.8,
+      "avg_pos_hit_30": 0.4,
       "exact_5": 0
     },
     {
@@ -132,7 +132,7 @@
       "issues": 100,
       "avg_pos_hit": 0.43,
       "hit_rate_pct": 8.6,
-      "avg_pos_hit_30": 0.633,
+      "avg_pos_hit_30": 0.567,
       "exact_5": 0
     },
     {
@@ -142,34 +142,34 @@
       "issues": 100,
       "avg_pos_hit": 0.36,
       "hit_rate_pct": 7.2,
-      "avg_pos_hit_30": 0.333,
+      "avg_pos_hit_30": 0.367,
       "exact_5": 0
     }
   ],
   "vote_tiers": [
     {
       "tier": "≥3票",
-      "hits": 65,
-      "total": 675,
-      "rate_pct": 9.63
+      "hits": 75,
+      "total": 689,
+      "rate_pct": 10.89
     },
     {
       "tier": "2票",
-      "hits": 91,
-      "total": 818,
-      "rate_pct": 11.12
+      "hits": 89,
+      "total": 823,
+      "rate_pct": 10.81
     },
     {
       "tier": "1票",
-      "hits": 190,
-      "total": 1894,
-      "rate_pct": 10.03
+      "hits": 179,
+      "total": 1854,
+      "rate_pct": 9.65
     },
     {
       "tier": "0票",
-      "hits": 154,
-      "total": 1613,
-      "rate_pct": 9.55
+      "hits": 157,
+      "total": 1634,
+      "rate_pct": 9.61
     }
   ]
 }
